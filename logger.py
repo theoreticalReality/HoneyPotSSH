@@ -2,7 +2,7 @@ import json
 import threading
 from datetime import datetime, timezone
 
-LOG_FILE = "logs.json"
+LOG_FILE = "logs.jsonl"
 _lock = threading.Lock()
 
 def log_event(ip, username, password, event = "login_attempt", extra = None, log_file = None):
