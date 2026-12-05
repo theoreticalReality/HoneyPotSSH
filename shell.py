@@ -31,7 +31,6 @@ FILES = {
     "/root/notes.txt": "lmfao u dumb",
 }
 
-
 def _send(conn, text):
     conn.sendall(text.replace("\n", "\r\n").encode() + b"\r\n")
 

@@ -1,10 +1,219 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HoneyPotSSH | Security Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+
+    <header>
+        <h1>HoneyPotSSH</h1>
+        <p>SSH Honeypot Security Monitoring</p>
+    </header>
+
+    <main>
+
+        <section class="stats">
+            <div class="stat-card">
+                <h3>Total Events</h3>
+                <p>{{ stats.general.total_events }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Unique IPs</h3>
+                <p>{{ stats.general.unique_ips }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Login Attempts</h3>
+                <p>{{ stats.general.login_attempts }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Commands Executed</h3>
+                <p>{{ stats.general.commands }}</p>
+            </div>
+        </section>
+
+
+<section class="analytics">
+
+    <div class="analytics-card">
+        <h2>Top IP Addresses</h2>
+
+        {% for item in stats.top_ips %}
+        <div class="analytics-row">
+            <span>{{ item.ip }}</span>
+            <strong>{{ item.count }} events</strong>
+        </div>
+        {% else %}
+        <p>No IP activity available.</p>
+        {% endfor %}
+    </div>
+
+    <div class="analytics-card">
+        <h2>Top Commands</h2>
+
+        {% for item in stats.top_commands %}
+        <div class="analytics-row">
+            <span>{{ item.command }}</span>
+            <strong>{{ item.count }} times</strong>
+        </div>
+        {% else %}
+        <p>No commands available.</p>
+        {% endfor %}
+    </div>
+
+</section>
+
+
+<section class="chart-section">
+    <h2>Activity by Day</h2>
+
+    <div class="chart-container">
+        <canvas
+            id="activityChart"
+            data-activity='{{ stats.activity_by_day | tojson }}'>
+        </canvas>
+    </div>
+</section>
+
+
+        <section>
+            <h2>Recent Events</h2>
+
+
+<form method="GET" action="/" class="filter-form">
+
+    <div class="filter-group">
+        <label for="ip">IP Address</label>
+
+        <select name="ip" id="ip">
+            <option value="">All IPs</option>
+
+            {% for ip in ip_addresses %}
+            <option value="{{ ip }}"
+                {% if selected_ip == ip %}selected{% endif %}>
+                {{ ip }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="filter-group">
+        <label for="event_type">Event Type</label>
+
+
+<select name="event_type" id="event_type">
+    <option value="">All Events</option>
+
+    {% if selected_event == "login_attempt" %}
+        <option value="login_attempt" selected>Login Attempts</option>
+    {% else %}
+        <option value="login_attempt">Login Attempts</option>
+    {% endif %}
+
+    {% if selected_event == "command" %}
+        <option value="command" selected>Commands</option>
+    {% else %}
+        <option value="command">Commands</option>
+    {% endif %}
+</select>
+
+    </div>
+
+    <button type="submit" class="filter-button">
+        Apply Filters
+    </button>
+
+    <a href="/" class="reset-button">Reset</a>
+
+</form>
+
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>IP Address</th>
+                        <th>Event</th>
+                        <th>Username</th>
+                        <th>Command</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for event in events %}
+                    <tr>
+                        <td>{{ event.timestamp }}</td>
+                        <td>{{ event.ip }}</td>
+                        <td>{{ event.event }}</td>
+                        <td>{{ event.username }}</td>
+                        <td>{{ event.command or "-" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const ctx = document.getElementById("activityChart");
+
+    const activityData = JSON.parse(ctx.dataset.activity);
+
+    const labels = activityData.map(item => item.date);
+    const values = activityData.map(item => item.count);
+
+    new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Events",
+                data: values,
+                borderColor: "#22c55e",
+                backgroundColor: "rgba(34, 197, 94, 0.15)",
+                borderWidth: 3,
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "#e2e8f0"
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: "#94a3b8" },
+                    grid: { color: "#263449" }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: "#94a3b8",
+                        precision: 0
+                    },
+                    grid: { color: "#263449" }
+                }
+            }
+        }
+    });
+</script>
+
 
 </body>
 </html>
