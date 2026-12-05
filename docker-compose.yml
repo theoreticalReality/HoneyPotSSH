@@ -7,7 +7,7 @@ services:
       context: .
       dockerfile: honeypot/Dockerfile
     ports:
-      - "192.168.1.133:6023:6023"
+      - "127.0.0.1:6023:6023" #adresa IP gen 192.168.1.133:6023:6023
     environment:
       - LOG_FILE=/db/logs.jsonl
     volumes:
