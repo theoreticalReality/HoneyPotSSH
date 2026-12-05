@@ -1,5 +1,5 @@
 ﻿
-from stats import (
+from dashboard.stats import (
     get_general_stats,
     get_top_ips,
     get_top_commands,

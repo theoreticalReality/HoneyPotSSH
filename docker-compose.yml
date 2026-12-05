@@ -1,0 +1,29 @@
+services:
+  honeypot:
+    image: honeypot-ssh
+    pull_policy: never
+    container_name: honeypot-ssh
+    build:
+      context: .
+      dockerfile: honeypot/Dockerfile
+    ports:
+      - "192.168.1.133:6023:6023"
+    environment:
+      - LOG_FILE=/db/logs.jsonl
+    volumes:
+      - ./sqlite:/db
+
+  dashboard:
+    image: honeypot-dashboard
+    pull_policy: never
+    container_name: honeypot-dashboard
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+    ports:
+      - "127.0.0.1:5001:5001"
+    environment:
+      - LOG_FILE=/db/logs.jsonl
+      - DB_FILE=/db/honeypot.db
+    volumes:
+      - ./sqlite:/db

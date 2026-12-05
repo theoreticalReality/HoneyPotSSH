@@ -1,12 +1,9 @@
 
 from collections import Counter
 
-from database import get_events, count_events
-
+from dashboard.database import get_events, count_events
 
 def get_general_stats():
-    """Returns general honeypot statistics."""
-
     events = get_events()
 
     unique_ips = {
@@ -22,10 +19,7 @@ def get_general_stats():
         "commands": count_events("command")
     }
 
-
 def get_top_ips(limit=5):
-    """Returns the most active IP addresses."""
-
     events = get_events()
 
     ip_counter = Counter(
@@ -41,8 +35,6 @@ def get_top_ips(limit=5):
 
 
 def get_top_commands(limit=5):
-    """Returns the most frequently executed commands."""
-
     events = get_events(event_type="command")
 
     command_counter = Counter(
@@ -58,8 +50,6 @@ def get_top_commands(limit=5):
 
 
 def get_activity_by_day():
-    """Groups events by calendar day."""
-
     events = get_events()
     activity = Counter()
 
@@ -77,8 +67,6 @@ def get_activity_by_day():
 
 
 def get_all_stats():
-    """Returns all statistics in one dictionary."""
-
     return {
         "general": get_general_stats(),
         "top_ips": get_top_ips(),

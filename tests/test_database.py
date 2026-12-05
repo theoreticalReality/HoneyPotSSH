@@ -1,5 +1,5 @@
 ﻿
-from database import (
+from dashboard.database import (
     init_db,
     import_events,
     get_events,

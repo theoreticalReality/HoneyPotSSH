@@ -1,14 +1,15 @@
 
 from flask import Flask, render_template, request
 
-from stats import get_all_stats
-from database import get_events
+from dashboard.stats import get_all_stats
+from dashboard.database import get_events, import_events
 
 app = Flask(__name__)
 
 
 @app.route("/")
 def index():
+    import_events()
     stats = get_all_stats()
 
     # Get filter values from the URL

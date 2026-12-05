@@ -1,8 +1,9 @@
 import json
 import threading
+import os
 from datetime import datetime, timezone
 
-LOG_FILE = "logs.jsonl"
+LOG_FILE = os.getenv("LOG_FILE", "logs.jsonl")
 
 _lock = threading.Lock()
 

@@ -1,16 +1,14 @@
-
 import sqlite3
 import json
 import hashlib
+import os
+from pathlib import Path
 
-from logger import read_events
+from honeypot.logger import read_events
 
-DB_FILE = "honeypot.db"
-
+DB_FILE = os.getenv("DB_FILE", str(Path(__file__).resolve().parent.parent / "honeypot.db"))
 
 def get_connection(db_file=None):
-    """Creates and returns a database connection."""
-
     connection = sqlite3.connect(db_file or DB_FILE)
     connection.row_factory = sqlite3.Row
 
@@ -18,8 +16,6 @@ def get_connection(db_file=None):
 
 
 def init_db(db_file=None):
-    """Creates the events table if it does not exist."""
-
     connection = get_connection(db_file)
 
     try:
@@ -44,8 +40,6 @@ def init_db(db_file=None):
 
 
 def insert_event(event_data, db_file=None):
-    """Inserts one event into the database."""
-
     event_hash = hashlib.sha256(
         json.dumps(
             event_data,
@@ -118,7 +112,6 @@ def import_events(log_file=None, db_file=None):
 
 
 def get_events(ip=None, event_type=None, limit=None, db_file=None):
-    """Returns events with optional filters."""
 
     connection = get_connection(db_file)
 
@@ -149,8 +142,6 @@ def get_events(ip=None, event_type=None, limit=None, db_file=None):
 
 
 def count_events(event_type=None, db_file=None):
-    """Returns the total number of recorded events."""
-
     connection = get_connection(db_file)
 
     try:

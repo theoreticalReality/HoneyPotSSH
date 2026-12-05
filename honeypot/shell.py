@@ -28,7 +28,7 @@ FILES = {
         "daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\n"
         "admin:x:1000:1000:admin:/home/admin:/bin/bash"
     ),
-    "/root/notes.txt": "lmfao u dumb",
+    "/root/notes.txt": "nimic lmao",
 }
 
 def _send(conn, text):
